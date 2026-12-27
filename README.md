@@ -2,8 +2,6 @@
 
 A web-based student election system built with Python, Flask and SQLite for our Software Security course at Mekelle University.
 
-> Academic project only. Not for real or binding elections.
-
 ## Features
 
 - Three roles: student voter, election admin and super admin
@@ -40,21 +38,3 @@ python app.py
 - Admins: http://127.0.0.1:5000/admin/login
 
 Run `init_db.py` before `app.py`. Use `sample_students.csv` for demo voters.
-
-## Tests
-
-```bash
-python -m pytest -v
-```
-
-23 automated tests pass.
-
-## Known limitations
-
-- A super admin can remove or disable a voter during an open election
-- The admin who imports students can see their activation codes
-- No MFA, HTTPS setup or independent security audit
-
-## Team (Group 2)
-
-This is a group project. I, **Haftamu Teklebrhan**, co-led the project and worked on its design.
