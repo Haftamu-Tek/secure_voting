@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Student login</h1>
+  <p class="muted">Log in with your student ID.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Student ID <input name="username" required maxlength="30" autofocus></label>
+    <label>Password <input type="password" name="password" required maxlength="128"></label>
+    <button>Log in</button>
+  </form>
+  <p>First time? <a href="{{ url_for('activate') }}">Activate your account</a></p>
+</section>
+{% endblock %}

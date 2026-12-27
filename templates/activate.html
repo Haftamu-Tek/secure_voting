@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  <h1>Activate account</h1>
+  <p class="muted">Use the code your representative gave you, then choose your own password.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Student ID <input name="username" required maxlength="30"></label>
+    <label>Activation code <input name="code" required maxlength="10"></label>
+   <label>New password (15–128 characters) <input type="password" name="password" required></label>
+    <label>Repeat password <input type="password" name="confirm" required></label>
+    <button>Activate</button>
+  </form>
+  <p><a href="{{ url_for('login') }}">Back to login</a></p>
+</section>
+{% endblock %}

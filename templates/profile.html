@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow">
+  <div class="person">
+    <div class="avatar big">{{ g.user['full_name'][0] }}</div>
+    <h1>{{ g.user['full_name'] }}</h1>
+  </div>
+  <dl>
+    <dt>ID / Username</dt><dd>{{ g.user['username'] }}</dd>
+    <dt>Department</dt><dd>{{ g.user['department'] or '-' }}</dd>
+    <dt>Role</dt><dd>{{ g.user['role'] }}</dd>
+    {% if g.user['role'] == 'voter' %}
+    <dt>Voting status</dt><dd><a href="{{ url_for('dashboard') }}">See my votings</a></dd>
+    {% endif %}
+  </dl>
+  <h2>Change password</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Current password <input type="password" name="current" required></label>
+    <label>New password <input type="password" name="password" required></label>
+    <label>Repeat new password <input type="password" name="confirm" required></label>
+    <button>Save</button>
+  </form>
+</section>
+{% endblock %}

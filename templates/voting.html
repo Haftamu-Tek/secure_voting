@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block content %}
+<section class="hero">
+  <h1>{{ voting['title'] }}</h1>
+  <p><span class="badge">{{ voting['state'] }}</span>
+     <span class="badge">{{ 'You have voted ✔' if mine['has_voted'] else 'You have not voted yet' }}</span></p>
+</section>
+<div class="grid">
+  {% for c in candidates %}
+  <article class="card person">
+    {{ m.avatar(c) }}
+    <h2>{{ c['full_name'] }}</h2>
+    <p class="muted">{{ c['department'] }} · GPA {{ '%.2f'|format(c['gpa']) }}</p>
+    <a class="button" href="{{ url_for('candidate', cid=c['id']) }}">View portfolio</a>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

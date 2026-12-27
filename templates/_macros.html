@@ -1,0 +1,24 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro action(url, label, style='') %}
+<form method="post" action="{{ url }}" class="inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="small {{ style }}">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro confirm(url, label, warning, style='danger') %}
+<details class="inline">
+  <summary class="button small {{ style }}">{{ label }}</summary>
+  <form method="post" action="{{ url }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p>{{ warning }}</p>
+    <button class="small {{ style }}">Yes, {{ label|lower }}</button>
+  </form>
+</details>
+{% endmacro %}
+
+{% macro avatar(c, big='') %}
+{% if c['photo'] %}<img class="avatar {{ big }}" src="{{ url_for('photo', cid=c['id']) }}" alt="">
+{% else %}<div class="avatar {{ big }}">{{ c['full_name'][0] }}</div>{% endif %}
+{% endmacro %}

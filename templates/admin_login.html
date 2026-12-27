@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card narrow admin-login">
+  <h1>Administrator login</h1>
+  <p class="muted">Election committee only. Every attempt is recorded.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username <input name="username" required maxlength="30" autofocus></label>
+    <label>Password <input type="password" name="password" required maxlength="128"></label>
+    <button>Log in</button>
+  </form>
+</section>
+{% endblock %}

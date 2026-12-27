@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% set eid = voting['id'] %}
+{% set draft = voting['state'] == 'draft' %}
+{% set frozen = voting['state'] != 'draft' %}
+{% set labels = {'open': 'Open voting', 'closed': 'Close voting', 'finished': 'Finish voting', 'released': 'Release results'} %}
+{% set warnings = {'open': 'Students on the list can now vote.', 'closed': 'Voting is paused. It can be opened again.', 'finished': 'No more votes. This cannot be undone.', 'released': 'Students on the list will see the results. This cannot be undone.'} %}
+{% block content %}
+<section class="hero">
+  <h1>{{ voting['title'] }}</h1>
+  <p><span class="badge">{{ voting['state'] }}</span></p>
+  {% for step in steps %}
+    <details class="inline">
+      <summary class="button light">{{ labels[step] }}</summary>
+      <form method="post" action="{{ url_for('change_state', eid=eid) }}">
+        {{ m.csrf() }}<input type="hidden" name="state" value="{{ step }}">
+        <p>{{ warnings[step] }}</p>
+        <button class="light">Confirm</button>
+      </form>
+    </details>
+  {% endfor %}
+  {% if voting['state'] == 'finished' and g.user['role'] != 'superadmin' %}<p>Waiting for the super admin to release the results.</p>{% endif %}
+</section>
+
+<div>
+  {% include "_bars.html" %}
+</div>
+
+{% if g.user['role'] == 'superadmin' %}
+<section class="card">
+  <h2>Assigned admins</h2>
+  {% for a in assigned %}
+    <p>{{ a['full_name'] }} ({{ a['username'] }}) {{ m.action(url_for('unassign_admin', eid=eid, uid=a['id']), 'Remove', 'danger') }}</p>
+  {% else %}<p class="muted">No admin assigned yet.</p>{% endfor %}
+  {% if free %}
+  <form method="post" action="{{ url_for('assign_admin', eid=eid) }}">
+    {{ m.csrf() }}
+    <label>Admin <select name="user_id">{% for a in free %}<option value="{{ a['id'] }}">{{ a['full_name'] }} ({{ a['username'] }})</option>{% endfor %}</select></label>
+    <button>Assign</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Candidates ({{ candidates|length }})</h2>
+  <table>
+    <tr><th>Name</th><th>Department</th><th>GPA</th><th></th></tr>
+    {% for c in candidates %}
+    <tr><td><a href="{{ url_for('candidate', cid=c['id']) }}">{{ c['full_name'] }}</a></td>
+      <td>{{ c['department'] }}</td><td>{{ '%.2f'|format(c['gpa']) }}</td>
+      <td>{% if draft %}{{ m.confirm(url_for('delete_candidate', eid=eid, cid=c['id']), 'Delete', 'Delete this candidate?') }}{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% if draft %}
+  <details>
+    <summary class="button">+ Add candidate</summary>
+    <form method="post" action="{{ url_for('add_candidate', eid=eid) }}" enctype="multipart/form-data">
+      {{ m.csrf() }}
+      <label>Full name <input name="full_name" required maxlength="100"></label>
+      <label>Department <input name="department" required maxlength="100"></label>
+      <label>GPA <input type="number" name="gpa" min="0" max="4" step="0.01" required></label>
+      <label>Manifesto <textarea name="manifesto" required maxlength="2000"></textarea></label>
+      <label>Projects <textarea name="projects" maxlength="2000"></textarea></label>
+      <label>Participation <textarea name="participation" maxlength="2000"></textarea></label>
+      <label>Photo (PNG or JPEG, under 2 MB) <input type="file" name="photo" accept="image/png,image/jpeg"></label>
+      <button>Add candidate</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Voters ({{ voters|length }})</h2>
+  {% if not frozen %}
+  <form method="post" action="{{ url_for('import_voters', eid=eid) }}" enctype="multipart/form-data">
+    {{ m.csrf() }}
+    <label>Voter list CSV (student_id, full_name, department) <input type="file" name="file" accept=".csv" required></label>
+    <button>Import voters</button>
+  </form>
+  <p class="muted">New students get activation codes in a file that downloads once. Refresh the page after the download.</p>
+  {% endif %}
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Department</th><th>Account</th><th>Vote</th><th></th></tr>
+    {% for v in voters %}
+    <tr><td>{{ v['username'] }}</td><td>{{ v['full_name'] }}</td><td>{{ v['department'] }}</td>
+      <td>{{ 'Active' if v['password_hash'] else 'Not activated' }}</td>
+      <td class="vote-status" data-uid="{{ v['id'] }}">{{ 'Voted' if v['has_voted'] else 'Not voted' }}</td>
+      <td>{% if not frozen and not v['has_voted'] %}{{ m.action(url_for('remove_voter', eid=eid, uid=v['id']), 'Remove', 'danger') }}{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+{% if g.user['role'] == 'superadmin' %}
+<section class="card danger-zone">
+  <h2>Delete this voting</h2>
+  <p>Removes its candidates, voter list and votes permanently. Student accounts stay.</p>
+  <form method="post" action="{{ url_for('delete_voting', eid=eid) }}">
+    {{ m.csrf() }}
+    <label>Type the title to confirm: {{ voting['title'] }} <input name="confirm_title" required></label>
+    <button class="danger">Delete voting</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

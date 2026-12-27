@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><h1>Hello, {{ g.user['full_name'] }}</h1><p>Your vote is secret. Choose carefully, you vote once.</p></section>
+<div class="stats">
+  <div class="stat"><strong>{{ votings|length }}</strong>Your votings</div>
+  <div class="stat"><strong>{{ votings|selectattr('state','equalto','open')|rejectattr('has_voted')|list|length }}</strong>Waiting for your vote</div>
+  <div class="stat"><strong>{{ votings|selectattr('has_voted')|list|length }}</strong>Voted</div>
+</div>
+<div class="grid">
+  {% for e in votings %}
+  <article class="card">
+    <h2>{{ e['title'] }}</h2>
+    <p><span class="pill {{ e['state'] }}">{{ e['state'] }}</span>
+       <span class="pill">{{ 'You voted ✔' if e['has_voted'] else 'Not voted' }}</span></p>
+    <a class="button" href="{{ url_for('voting_page', eid=e['id']) }}">View candidates</a>
+    {% if e['state'] == 'released' %}<a class="button" href="{{ url_for('results', eid=e['id']) }}">Results</a>{% endif %}
+  </article>
+  {% else %}
+  <p>No votings for you yet. They appear here when your election committee opens them.</p>
+  {% endfor %}
+</div>
+{% endblock %}

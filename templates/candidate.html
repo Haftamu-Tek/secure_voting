@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block content %}
+<section class="card medium">
+  <p><a href="{{ url_for('voting_page' if g.user['role'] == 'voter' else 'manage', eid=voting['id']) }}">← {{ voting['title'] }}</a></p>
+  <div class="person">
+    {{ m.avatar(c, 'big') }}
+    <h1>{{ c['full_name'] }}</h1>
+    <p class="muted">{{ c['department'] }} · GPA {{ '%.2f'|format(c['gpa']) }}</p>
+  </div>
+  <h2>Manifesto</h2><p class="text">{{ c['manifesto'] }}</p>
+  <h2>Projects</h2><p class="text">{{ c['projects'] or 'None listed' }}</p>
+  <h2>Participation</h2><p class="text">{{ c['participation'] or 'None listed' }}</p>
+  {% if mine and voting['state'] == 'open' and not mine['has_voted'] %}
+  <details>
+    <summary class="button">Vote for {{ c['full_name'] }}</summary>
+    <form method="post" action="{{ url_for('vote') }}">
+      <input type="hidden" name="candidate_id" value="{{ c['id'] }}">
+      {{ m.csrf() }}
+      <p>You can vote only once, and you cannot change it.</p>
+      <button>Yes, submit my vote</button>
+    </form>
+  </details>
+  {% endif %}
+</section>
+{% endblock %}

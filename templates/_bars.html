@@ -1,0 +1,17 @@
+<div class="stats">
+  <div class="stat"><strong id="voters">{{ data['voters'] }}</strong>Eligible voters</div>
+  <div class="stat"><strong id="voted">{{ data['voted'] }}</strong>Votes cast</div>
+  <div class="stat"><strong id="turnout">{{ data['turnout'] }}%</strong>Turnout</div>
+</div>
+<div class="card">
+  <h2>Results</h2>
+  {% for r in data['rows'] %}
+  <div class="result" data-id="{{ r['id'] }}">
+    <span>{{ r['full_name'] }}</span>
+    <progress max="{{ data['voted'] or 1 }}" value="{{ r['votes'] }}"></progress>
+    <b>{{ r['votes'] }}</b>
+  </div>
+  {% else %}
+  <p class="muted">{{ 'No candidates yet.' if data['show'] else 'Candidate counts are hidden until the voting is finished.' }}</p>
+  {% endfor %}
+</div>

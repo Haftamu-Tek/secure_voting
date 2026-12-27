@@ -1,0 +1,21 @@
+Corrected project validation
+
+Automated test command:
+    python -m pytest -q
+
+Result in the build/review environment:
+    23 passed
+
+Python syntax compilation:
+    app.py, db.py, security.py, init_db.py compiled successfully.
+
+Database initialization smoke test:
+    init_db.py created a fresh SQLite database and inserted one super admin successfully.
+
+Environment note:
+    The build/review environment used Python 3.13.5, Flask 3.1.3, Werkzeug 3.1.3,
+    Pillow 12.3.0, and pytest. A third-party pytest-asyncio deprecation warning was
+    emitted; it did not cause a test failure.
+
+Run the tests again on your own computer using the steps in README.md. Record
+only the results from your own machine in the final project report.

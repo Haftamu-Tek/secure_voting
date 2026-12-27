@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>University Voting</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="role-{{ g.user['role'] if g.user else 'guest' }}">
+<header>
+  <a class="brand" href="{{ url_for('index') }}">🗳️ University Voting</a>
+  {% if g.user %}
+  <nav>
+    {% if g.user['role'] == 'voter' %}
+      <a href="{{ url_for('dashboard') }}">My votings</a>
+    {% else %}
+      <a href="{{ url_for('admin_dashboard') }}">Votings</a>
+      {% if g.user['role'] == 'superadmin' %}
+        <a href="{{ url_for('students') }}">Students</a>
+        <a href="{{ url_for('admins') }}">Admins</a>
+        <a href="{{ url_for('audit') }}">Audit log</a>
+      {% endif %}
+    {% endif %}
+    <a href="{{ url_for('profile') }}">My profile</a>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="ghost">Log out</button>
+    </form>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash {{ category }}">{{ message }}</p>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer></footer>
+</body>
+</html>

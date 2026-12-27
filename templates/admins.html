@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block content %}
+<h1>Admins</h1>
+<div class="card">
+  <table>
+    <tr><th>Username</th><th>Name</th><th>Status</th><th></th></tr>
+    {% for a in admins %}
+    <tr>
+      <td>{{ a['username'] }}</td><td>{{ a['full_name'] }}</td>
+      <td>{{ 'Enabled' if a['is_active'] else 'Disabled' }}</td>
+      <td>
+        {{ m.action(url_for('toggle_admin', uid=a['id']), 'Disable' if a['is_active'] else 'Enable') }}
+        {{ m.confirm(url_for('delete_admin', uid=a['id']), 'Delete', 'Delete this admin?') }}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+<section class="card narrow">
+  <h2>New admin</h2>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username <input name="username" required maxlength="30"></label>
+    <label>Full name <input name="full_name" required maxlength="100"></label>
+    <label>Password <input type="password" name="password" required></label>
+    <label>Repeat password <input type="password" name="confirm" required></label>
+    <button>Create admin</button>
+  </form>
+</section>
+{% endblock %}

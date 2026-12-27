@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block content %}
+<section class="hero"><h1>{{ 'Super admin dashboard' if g.user['role'] == 'superadmin' else 'Admin dashboard' }}</h1>
+  <p>{{ 'All votings' if g.user['role'] == 'superadmin' else 'Votings assigned to you' }}</p></section>
+<div class="stats">
+  <div class="stat"><strong>{{ votings|length }}</strong>Votings</div>
+  <div class="stat"><strong>{{ votings|selectattr('state','equalto','open')|list|length }}</strong>Open now</div>
+  <div class="stat"><strong>{{ votings|sum(attribute='voted') }}</strong>Votes cast</div>
+</div>
+<div class="grid">
+  {% for e in votings %}
+  <article class="card">
+    <h2>{{ e['title'] }}</h2>
+    <p><span class="pill {{ e['state'] }}">{{ e['state'] }}</span></p>
+    <p class="muted">{{ e['voted'] }} of {{ e['voters'] }} voted</p>
+    <p><progress max="{{ e['voters'] or 1 }}" value="{{ e['voted'] }}" aria-label="Turnout"></progress></p>
+    <a class="button" href="{{ url_for('manage', eid=e['id']) }}">Manage</a>
+  </article>
+  {% else %}
+  <p>No votings yet.</p>
+  {% endfor %}
+</div>
+{% if g.user['role'] == 'superadmin' %}
+<section class="card narrow spaced">
+  <h2>Create new voting</h2>
+  <form method="post" action="{{ url_for('create_voting') }}">
+    {{ m.csrf() }}
+    <label>Title <input name="title" required maxlength="100" placeholder="Student Union President"></label>
+    <button>Create voting</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

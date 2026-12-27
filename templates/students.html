@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m %}
+{% block content %}
+<h1>Students ({{ students|length }})</h1>
+<p class="muted">Students are added by importing a voter list inside a voting.</p>
+<div class="card">
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Department</th><th>Status</th><th>Actions</th></tr>
+    {% for s in students %}
+    <tr><td>{{ s['username'] }}</td><td>{{ s['full_name'] }}</td><td>{{ s['department'] }}</td>
+      <td>{{ 'Disabled' if not s['is_active'] else 'Active' if s['password_hash'] else 'Not activated' }}</td>
+      <td>
+        <details class="inline">
+          <summary class="button small">Issue new code</summary>
+          <form method="post" action="{{ url_for('reissue_code', uid=s['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Confirm super admin password</label>
+            <input type="password" name="current_password" required autocomplete="current-password">
+            <button class="small">Issue code</button>
+          </form>
+        </details>
+        {{ m.action(url_for('toggle_student', uid=s['id']), 'Disable' if s['is_active'] else 'Enable') }}
+        {% if not s['ballots'] %}{{ m.confirm(url_for('delete_student', uid=s['id']), 'Delete', 'Delete this account?') }}{% endif %}
+      </td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
